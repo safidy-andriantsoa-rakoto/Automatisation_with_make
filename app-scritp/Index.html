@@ -1,0 +1,152 @@
+
+<!DOCTYPE html>
+<html>
+  <head>
+    <base target="_top">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <style>
+:root{--bg:#f6f7f9;--card:#fff;--txt:#1d2433;--mut:#667085;--bd:#e3e6ec;--acc:#2f5bea;--ok:#12805c;--warn:#b54708;--err:#b42318}
+@media(prefers-color-scheme:dark){:root{--bg:#14171c;--card:#1d2127;--txt:#e8eaee;--mut:#9aa3b2;--bd:#2c323b;--acc:#7b9bff;--ok:#4cc79a;--warn:#f0a35e;--err:#ff8a80}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:16px/1.5 system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:8px 0 16px}h2{font-size:17px;margin:0 0 10px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:14px;color:var(--mut);margin-bottom:10px}
+input,textarea{display:block;width:100%;margin-top:4px;padding:10px;font:inherit;color:var(--txt);background:var(--bg);border:1px solid var(--bd);border-radius:8px}
+textarea{resize:vertical}
+button{font:inherit;padding:10px 16px;border:0;border-radius:8px;background:var(--acc);color:#fff;cursor:pointer}
+button.sec{background:transparent;color:var(--acc);border:1px solid var(--bd)}
+button:disabled{opacity:.5}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.between{justify-content:space-between}
+.mut{color:var(--mut);font-size:14px}
+.badge{font-size:13px;padding:2px 10px;border-radius:99px;border:1px solid currentColor;white-space:nowrap}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.err{color:var(--err)}
+details{border-top:1px solid var(--bd);padding:8px 0}
+summary{cursor:pointer;font-weight:600}
+.txt{white-space:pre-wrap;margin:8px 0;font-size:15px}
+#msg{margin:10px 0 0;font-size:14px;min-height:20px}
+a{color:var(--acc)}
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Assistant candidatures</h1>
+
+      <section class="card">
+        <h2>Nouvelle offre</h2>
+        <label>Titre<input id="titre"></label>
+        <label>Entreprise<input id="entreprise"></label>
+        <label>Lien<input id="lien" type="url"></label>
+        <label>Description de l'offre<textarea id="description" rows="8"></textarea></label>
+        <div class="row">
+          <button type="button" class="sec" id="btnColler">Coller</button>
+          <button type="button" id="btnEnvoyer">Analyser</button>
+        </div>
+        <p id="msg" role="status"></p>
+      </section>
+
+      <div class="row between"><h2>Mes offres</h2><button type="button" class="sec" id="btnActu">Actualiser</button></div>
+      <div id="liste"></div>
+    </main>
+
+    <script>
+      const ouverts = new Set();
+      function $(id){return document.getElementById(id);}
+      function texte(tag, cls, t){const e=document.createElement(tag); if(cls)e.className=cls; e.textContent=t; return e;}
+      function msg(t, cls){const m=$('msg'); m.textContent=t; m.className=cls||'';}
+
+      function copier(t){
+        const a=document.createElement('textarea');
+        a.value=t; a.style.position='fixed'; a.style.opacity='0';
+        document.body.appendChild(a); a.select();
+        try{document.execCommand('copy'); msg('Copié.','ok');}
+        catch(e){msg('Copie impossible : sélectionnez le texte à la main.','err');}
+        document.body.removeChild(a);
+      }
+
+      $('btnColler').onclick = async function(){
+        try{ $('description').value = await navigator.clipboard.readText(); }
+        catch(e){ msg("Collage automatique bloqué par le navigateur : appuyez longuement dans la zone et choisissez Coller.",'err'); }
+      };
+
+      $('btnEnvoyer').onclick = function(){
+        const o={titre:$('titre').value.trim(), entreprise:$('entreprise').value.trim(),
+          lien:$('lien').value.trim(), description:$('description').value.trim()};
+        if(!o.description){msg("Collez d'abord la description de l'offre.",'err');return;}
+        $('btnEnvoyer').disabled=true; msg('Envoi…');
+        google.script.run
+          .withSuccessHandler(function(){
+            ['titre','entreprise','lien','description'].forEach(function(id){$(id).value='';});
+            $('btnEnvoyer').disabled=false;
+            msg("Envoyée. L'analyse arrive dans 10 à 30 secondes.",'ok');
+            charger();
+          })
+          .withFailureHandler(function(e){
+            $('btnEnvoyer').disabled=false; msg('Erreur : '+e.message,'err'); charger();
+          })
+          .ajouterOffre(o);
+      };
+
+      function statut(o){
+        const a=(o.analyser||'').toLowerCase();
+        if(a==='fait') return {txt:'Analysée',cls:'ok'};
+        if(a==='erreur') return {txt:'Erreur',cls:'err'};
+        if(a==='oui'||a==='1') return {txt:'En cours…',cls:'warn'};
+        return {txt:'Brouillon',cls:'mut'};
+      }
+
+      function afficher(liste){
+        const zone=$('liste'); zone.textContent='';
+        if(!liste.length){zone.appendChild(texte('p','mut','Aucune offre pour le moment.'));return;}
+        liste.forEach(function(o){
+          const c=document.createElement('article'); c.className='card';
+          const tete=document.createElement('div'); tete.className='row between';
+          const g=document.createElement('div');
+          g.appendChild(texte('strong','',o.titre||'(sans titre)'));
+          g.appendChild(texte('div','mut',o.entreprise||''));
+          tete.appendChild(g);
+          const st=statut(o);
+          tete.appendChild(texte('span','badge '+st.cls, st.txt+(o.score?' · '+o.score:'')));
+          c.appendChild(tete);
+
+          if(/^https?:\/\//.test(o.lien)){
+            const a=texte('a','','Voir l\'offre'); a.href=o.lien; a.target='_blank'; a.rel='noopener';
+            const p=document.createElement('div'); p.appendChild(a); c.appendChild(p);
+          }
+          if(o.erreur) c.appendChild(texte('p','err',o.erreur));
+
+          [['Recommandation',o.recommandation,0],['Points forts',o.forts,0],['Points faibles',o.faibles,0],
+            ['Mots-clés manquants',o.motscles,0],['Ajustements du CV',o.ajustements,0],
+            ['Lettre de motivation',o.lettre,1],['Message au recruteur',o.message,1]
+          ].forEach(function(s){
+            if(!s[1]) return;
+            const cle=o.ligne+'-'+s[0];
+            const d=document.createElement('details');
+            d.open=ouverts.has(cle);
+            d.ontoggle=function(){ if(d.open) ouverts.add(cle); else ouverts.delete(cle); };
+            d.appendChild(texte('summary','',s[0]));
+            d.appendChild(texte('div','txt',s[1]));
+            if(s[2]){
+              const b=texte('button','sec','Copier'); b.type='button';
+              b.onclick=function(){copier(s[1]);};
+              d.appendChild(b);
+            }
+            c.appendChild(d);
+          });
+          zone.appendChild(c);
+        });
+}
+
+      function charger(){
+        google.script.run.withSuccessHandler(afficher)
+          .withFailureHandler(function(e){msg('Lecture impossible : '+e.message,'err');})
+          .listerOffres();
+      }
+      $('btnActu').onclick=charger;
+      setInterval(function(){ if(!document.hidden) charger(); },20000);
+      charger();
+    </script>
+  </body>
+</html>
