@@ -190,4 +190,4 @@ Pour relancer une ligne en erreur : vider les cellules Analyser et Erreur, puis 
 
 ## Auteur
 
-[Safidy nom] · [www.linkedin.com/in/rakotoarimanana-safidy-andriantsoa-28845225b LinkedIn]
+[Safidy] · [www.linkedin.com/in/rakotoarimanana-safidy-andriantsoa-28845225b]
