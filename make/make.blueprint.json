@@ -1,0 +1,1117 @@
+{
+    "name": "New scenario",
+    "flow": [
+        {
+            "id": 8,
+            "module": "gateway:CustomWebHook",
+            "version": 1,
+            "parameters": {
+                "hook": 4193043,
+                "maxResults": 1
+            },
+            "mapper": {},
+            "metadata": {
+                "designer": {
+                    "x": -246,
+                    "y": -39,
+                    "name": "Google-sheet-IN"
+                },
+                "setupValidation": {
+                    "result": {
+                        "valid": true,
+                        "fields": []
+                    },
+                    "version": 1,
+                    "configuration": "45030ec18e7ad335"
+                },
+                "restore": {
+                    "parameters": {
+                        "hook": {
+                            "data": {
+                                "editable": "true"
+                            },
+                            "label": "getData"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "hook",
+                        "type": "hook:gateway-webhook",
+                        "label": "Webhook",
+                        "required": true
+                    },
+                    {
+                        "name": "maxResults",
+                        "type": "number",
+                        "label": "Maximum number of results"
+                    }
+                ]
+            }
+        },
+        {
+            "id": 9,
+            "module": "http:MakeRequest",
+            "version": 4,
+            "parameters": {
+                "authenticationType": "noAuth",
+                "tlsType": ""
+            },
+            "mapper": {
+                "url": "API_URL",
+                "method": "post",
+                "headers": [
+                    {
+                        "name": "x-goog-api-key",
+                        "value": "YOUR_API_KEY"
+                    }
+                ],
+                "contentType": "json",
+                "parseResponse": true,
+                "stopOnHttpError": true,
+                "timeout": "40",
+                "allowRedirects": true,
+                "shareCookies": false,
+                "requestCompressedContent": true,
+                "inputMethod": "jsonString",
+                "jsonStringBodyContent": "{\n  \"model\": \"gemini-3.5-flash-lite\",\n  \"input\": \"Tu es un recruteur senior, franc et bienveillant. Ta mission : me dire honnêtement si je dois postuler à cette offre, et m'aider à le faire au mieux.\\n\\nMES CRITÈRES : [A COMPLETER : ville, télétravail, langues, salaire]\\n\\nMON CV :\\n{{8.cv_json}}\\n\\nL'OFFRE :\\nTitre : {{8.titre_json}}\\nEntreprise : {{8.entreprise_json}}\\n{{8.description_json}}\\n\\nRÈGLES :\\n- Appuie-toi uniquement sur mon CV réel. N'invente jamais une compétence, une expérience ou un chiffre. Si un point manque, dis-le clairement.\\n- Ne flatte pas : un score juste et des faiblesses assumées m'aident plus qu'un compliment.\\n- Dans les champs texte, écris sous forme de tirets, un par ligne.\\n- La lettre fait entre 150 et 200 mots, en français, avec un ton direct, sincère et naturel. Pas de formules toutes faites. Elle met en avant mes vrais atouts et reconnaît franchement ce que je dois encore apprendre.\\n- Le message recruteur fait 3 à 4 lignes, simple et humain, avec une accroche claire.\",\n  \"response_format\": {\n    \"type\": \"text\",\n    \"mime_type\": \"application/json\",\n    \"schema\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"score\": { \"type\": \"string\" },\n        \"points_forts\": { \"type\": \"string\" },\n        \"points_faibles\": { \"type\": \"string\" },\n        \"mots_cles_manquants\": { \"type\": \"string\" },\n        \"ajustements_cv\": { \"type\": \"string\" },\n        \"recommandation\": { \"type\": \"string\" },\n        \"lettre\": { \"type\": \"string\" },\n        \"message_recruteur\": { \"type\": \"string\" }\n      }\n    }\n  }\n}"
+            },
+            "metadata": {
+                "designer": {
+                    "x": 40,
+                    "y": 0,
+                    "name": "API"
+                },
+                "setupValidation": {
+                    "version": 1,
+                    "configuration": "8614027e04dc7c0c",
+                    "result": {
+                        "valid": true,
+                        "fields": []
+                    }
+                },
+                "restore": {
+                    "parameters": {
+                        "authenticationType": {
+                            "label": "No authenticationUse when no credentials are required for the request."
+                        },
+                        "tlsType": {
+                            "label": "Empty"
+                        }
+                    },
+                    "expect": {
+                        "method": {
+                            "mode": "chose",
+                            "label": "POST"
+                        },
+                        "headers": {
+                            "mode": "chose",
+                            "items": [
+                                null
+                            ]
+                        },
+                        "queryParameters": {
+                            "mode": "chose"
+                        },
+                        "contentType": {
+                            "label": "application/jsonEnter data in the JSON format, as a string or using a data structure."
+                        },
+                        "parseResponse": {
+                            "mode": "chose"
+                        },
+                        "stopOnHttpError": {
+                            "mode": "chose"
+                        },
+                        "allowRedirects": {
+                            "mode": "chose"
+                        },
+                        "shareCookies": {
+                            "mode": "chose"
+                        },
+                        "requestCompressedContent": {
+                            "mode": "chose"
+                        },
+                        "inputMethod": {
+                            "label": "JSON stringEnter the JSON body as a raw text string. If values contain JSON reserved characters, you must escape them manually."
+                        },
+                        "paginationType": {
+                            "label": "Empty"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "authenticationType",
+                        "type": "select",
+                        "label": "Authentication type",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "noAuth",
+                                "apiKeyConnection",
+                                "basicAuthConnection",
+                                "oAuth",
+                                "apiKey",
+                                "basicAuth"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "tlsType",
+                        "type": "select",
+                        "label": "Transport layer security (TLS)",
+                        "validate": {
+                            "enum": [
+                                "mTls",
+                                "tls"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "proxyKeychain",
+                        "type": "keychain:proxy",
+                        "label": "Proxy"
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "url",
+                        "type": "url",
+                        "label": "URL",
+                        "required": true
+                    },
+                    {
+                        "name": "method",
+                        "type": "select",
+                        "label": "Method",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "get",
+                                "head",
+                                "post",
+                                "put",
+                                "patch",
+                                "delete",
+                                "options"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "headers",
+                        "type": "array",
+                        "label": "Headers",
+                        "spec": {
+                            "name": "value",
+                            "label": "Header",
+                            "type": "collection",
+                            "spec": [
+                                {
+                                    "name": "name",
+                                    "label": "Name",
+                                    "type": "text",
+                                    "required": true,
+                                    "validate": {
+                                        "pattern": "^[-!#$%&'*+.^_`|~0-9A-Za-z]+$"
+                                    }
+                                },
+                                {
+                                    "name": "value",
+                                    "label": "Value",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "queryParameters",
+                        "type": "array",
+                        "label": "Query parameters",
+                        "spec": {
+                            "name": "value",
+                            "label": "Parameter",
+                            "type": "collection",
+                            "spec": [
+                                {
+                                    "name": "name",
+                                    "label": "Name",
+                                    "type": "text",
+                                    "required": true
+                                },
+                                {
+                                    "name": "value",
+                                    "label": "Value",
+                                    "type": "text"
+                                }
+                            ]
+                        }
+                    },
+                    {
+                        "name": "contentType",
+                        "type": "select",
+                        "label": "Body content type",
+                        "validate": {
+                            "enum": [
+                                "json",
+                                "multipart",
+                                "urlEncoded",
+                                "custom"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "parseResponse",
+                        "type": "boolean",
+                        "label": "Parse response",
+                        "required": true
+                    },
+                    {
+                        "name": "stopOnHttpError",
+                        "type": "boolean",
+                        "label": "Return error if HTTP request fails",
+                        "required": true
+                    },
+                    {
+                        "name": "timeout",
+                        "type": "uinteger",
+                        "label": "Timeout",
+                        "validate": {
+                            "min": 1,
+                            "max": 300
+                        }
+                    },
+                    {
+                        "name": "allowRedirects",
+                        "type": "boolean",
+                        "label": "Allow redirects",
+                        "required": true
+                    },
+                    {
+                        "name": "shareCookies",
+                        "type": "boolean",
+                        "label": "Share cookies with other HTTP modules",
+                        "required": true
+                    },
+                    {
+                        "name": "requestCompressedContent",
+                        "type": "boolean",
+                        "label": "Request compressed content",
+                        "required": true
+                    },
+                    {
+                        "name": "inputMethod",
+                        "type": "select",
+                        "label": "Body input method",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "dataStructure",
+                                "jsonString"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "jsonStringBodyContent",
+                        "type": "text",
+                        "label": "Body content",
+                        "required": true
+                    },
+                    {
+                        "name": "paginationType",
+                        "type": "select",
+                        "label": "Pagination type",
+                        "validate": {
+                            "enum": [
+                                "offsetBased",
+                                "pageBased",
+                                "urlBased",
+                                "tokenBased"
+                            ]
+                        }
+                    }
+                ],
+                "interface": [
+                    {
+                        "name": "data",
+                        "label": "Data",
+                        "type": "any"
+                    },
+                    {
+                        "name": "statusCode",
+                        "label": "Status Code",
+                        "type": "number"
+                    },
+                    {
+                        "name": "headers",
+                        "label": "Headers",
+                        "type": "collection",
+                        "spec": [
+                            {
+                                "name": "content-length",
+                                "label": "Content-Length",
+                                "type": "text"
+                            },
+                            {
+                                "name": "content-encoding",
+                                "label": "Content-Encoding",
+                                "type": "text"
+                            },
+                            {
+                                "name": "content-type",
+                                "label": "Content-Type",
+                                "type": "text"
+                            },
+                            {
+                                "name": "server",
+                                "label": "Server",
+                                "type": "text"
+                            },
+                            {
+                                "name": "cache-control",
+                                "label": "Cache-Control",
+                                "type": "text"
+                            },
+                            {
+                                "name": "set-cookie",
+                                "label": "Set-Cookie",
+                                "type": "array",
+                                "spec": {
+                                    "type": "text"
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            "onerror": [
+                {
+                    "id": 13,
+                    "module": "google-sheets:updateRow",
+                    "version": 2,
+                    "parameters": {
+                        "__IMTCONN__": 13472699
+                    },
+                    "mapper": {
+                        "mode": "select",
+                        "valueInputOption": "USER_ENTERED",
+                        "from": "drive",
+                        "spreadsheetId": "ID",
+                        "sheetId": "Feuille 1",
+                        "rowNumber": "",
+                        "includesHeaders": true,
+                        "useColumnHeaders": false,
+                        "values": {
+                            "5": "{{switch(error.statusCode; 429; \"Quota Gemini atteint, reessayez plus tard\"; 400; \"Requete invalide (offre trop longue ou caractere inattendu)\"; 403; \"Cle API refusee ou non autorisee\"; 404; \"Modele Gemini introuvable, verifiez son nom\"; 503; \"Gemini surcharge, reessayez\"; \"Erreur inconnue\")}} | code {{error.statusCode}} | {{substring(error.message; 0; 200)}}"
+                        }
+                    },
+                    "metadata": {
+                        "designer": {
+                            "x": 340,
+                            "y": 150,
+                            "name": "Error"
+                        },
+                        "setupValidation": {
+                            "version": 1,
+                            "configuration": "3acf271db0bdc8a4",
+                            "result": {
+                                "valid": true,
+                                "fields": []
+                            }
+                        },
+                        "restore": {
+                            "parameters": {
+                                "__IMTCONN__": {
+                                    "label": "LABEL",
+                                    "data": {
+                                        "scoped": "true",
+                                        "connection": "google"
+                                    }
+                                }
+                            },
+                            "expect": {
+                                "mode": {
+                                    "label": "Search by path"
+                                },
+                                "valueInputOption": {
+                                    "mode": "chose",
+                                    "label": "User entered"
+                                },
+                                "from": {
+                                    "label": "My Drive"
+                                },
+                                "spreadsheetId": {
+                                    "path": [
+                                        "Assistant candidatures"
+                                    ]
+                                },
+                                "sheetId": {
+                                    "label": "Feuille 1"
+                                },
+                                "includesHeaders": {
+                                    "label": "Yes"
+                                },
+                                "useColumnHeaders": {
+                                    "label": "No"
+                                }
+                            }
+                        },
+                        "parameters": [
+                            {
+                                "name": "__IMTCONN__",
+                                "type": "account:google",
+                                "label": "Connection",
+                                "required": true
+                            }
+                        ],
+                        "expect": [
+                            {
+                                "name": "mode",
+                                "type": "select",
+                                "label": "Search Method",
+                                "required": true,
+                                "validate": {
+                                    "enum": [
+                                        "select",
+                                        "fromAll",
+                                        "map"
+                                    ]
+                                }
+                            },
+                            {
+                                "name": "valueInputOption",
+                                "type": "select",
+                                "label": "Value input option",
+                                "required": true,
+                                "validate": {
+                                    "enum": [
+                                        "USER_ENTERED",
+                                        "RAW"
+                                    ]
+                                }
+                            },
+                            {
+                                "name": "from",
+                                "type": "select",
+                                "label": "Drive",
+                                "required": true,
+                                "validate": {
+                                    "enum": [
+                                        "drive",
+                                        "share",
+                                        "team"
+                                    ]
+                                }
+                            },
+                            {
+                                "name": "spreadsheetId",
+                                "type": "file",
+                                "label": "Spreadsheet Name",
+                                "required": true
+                            },
+                            {
+                                "name": "sheetId",
+                                "type": "select",
+                                "label": "Sheet Name",
+                                "required": true
+                            },
+                            {
+                                "name": "rowNumber",
+                                "type": "uinteger",
+                                "label": "Row number",
+                                "required": true
+                            },
+                            {
+                                "name": "includesHeaders",
+                                "type": "select",
+                                "label": "Table contains headers",
+                                "required": true,
+                                "validate": {
+                                    "enum": [
+                                        true,
+                                        false
+                                    ]
+                                }
+                            },
+                            {
+                                "name": "useColumnHeaders",
+                                "type": "select",
+                                "label": "Use column headers as IDs of the columns",
+                                "required": true,
+                                "validate": {
+                                    "enum": [
+                                        true,
+                                        false
+                                    ]
+                                }
+                            },
+                            {
+                                "name": "values",
+                                "type": "collection",
+                                "label": "Values in columns",
+                                "metadata": [
+                                    [
+                                        [
+                                            "Date",
+                                            "Titre",
+                                            "Entreprise",
+                                            "Lien",
+                                            "Description",
+                                            "Analyser",
+                                            "Score",
+                                            "Points forts",
+                                            "Points faibles",
+                                            "Mots-cles manquants",
+                                            "Ajustements CV",
+                                            "Recommandation",
+                                            "Lettre",
+                                            "Message recruteur",
+                                            "Candidature envoyee",
+                                            "Reponse",
+                                            "Date relance"
+                                        ]
+                                    ]
+                                ],
+                                "spec": [
+                                    {
+                                        "name": "0",
+                                        "type": "text",
+                                        "label": "Date (A)"
+                                    },
+                                    {
+                                        "name": "1",
+                                        "type": "text",
+                                        "label": "Titre (B)"
+                                    },
+                                    {
+                                        "name": "2",
+                                        "type": "text",
+                                        "label": "Entreprise (C)"
+                                    },
+                                    {
+                                        "name": "3",
+                                        "type": "text",
+                                        "label": "Lien (D)"
+                                    },
+                                    {
+                                        "name": "4",
+                                        "type": "text",
+                                        "label": "Description (E)"
+                                    },
+                                    {
+                                        "name": "5",
+                                        "type": "text",
+                                        "label": "Analyser (F)"
+                                    },
+                                    {
+                                        "name": "6",
+                                        "type": "text",
+                                        "label": "Score (G)"
+                                    },
+                                    {
+                                        "name": "7",
+                                        "type": "text",
+                                        "label": "Points forts (H)"
+                                    },
+                                    {
+                                        "name": "8",
+                                        "type": "text",
+                                        "label": "Points faibles (I)"
+                                    },
+                                    {
+                                        "name": "9",
+                                        "type": "text",
+                                        "label": "Mots-cles manquants (J)"
+                                    },
+                                    {
+                                        "name": "10",
+                                        "type": "text",
+                                        "label": "Ajustements CV (K)"
+                                    },
+                                    {
+                                        "name": "11",
+                                        "type": "text",
+                                        "label": "Recommandation (L)"
+                                    },
+                                    {
+                                        "name": "12",
+                                        "type": "text",
+                                        "label": "Lettre (M)"
+                                    },
+                                    {
+                                        "name": "13",
+                                        "type": "text",
+                                        "label": "Message recruteur (N)"
+                                    },
+                                    {
+                                        "name": "14",
+                                        "type": "text",
+                                        "label": "Candidature envoyee (O)"
+                                    },
+                                    {
+                                        "name": "15",
+                                        "type": "text",
+                                        "label": "Reponse (P)"
+                                    },
+                                    {
+                                        "name": "16",
+                                        "type": "text",
+                                        "label": "Date relance (Q)"
+                                    },
+                                    {
+                                        "name": "17",
+                                        "type": "text",
+                                        "label": "(R)"
+                                    },
+                                    {
+                                        "name": "18",
+                                        "type": "text",
+                                        "label": "(S)"
+                                    },
+                                    {
+                                        "name": "19",
+                                        "type": "text",
+                                        "label": "(T)"
+                                    },
+                                    {
+                                        "name": "20",
+                                        "type": "text",
+                                        "label": "(U)"
+                                    },
+                                    {
+                                        "name": "21",
+                                        "type": "text",
+                                        "label": "(V)"
+                                    },
+                                    {
+                                        "name": "22",
+                                        "type": "text",
+                                        "label": "(W)"
+                                    },
+                                    {
+                                        "name": "23",
+                                        "type": "text",
+                                        "label": "(X)"
+                                    },
+                                    {
+                                        "name": "24",
+                                        "type": "text",
+                                        "label": "(Y)"
+                                    },
+                                    {
+                                        "name": "25",
+                                        "type": "text",
+                                        "label": "(Z)"
+                                    }
+                                ]
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": 10,
+            "module": "json:ParseJSON",
+            "version": 1,
+            "parameters": {
+                "type": 729439
+            },
+            "mapper": {
+                "json": "{{ifempty(9.data.steps[2].content[1].text; 9.data.steps[1].content[1].text)}}"
+            },
+            "metadata": {
+                "designer": {
+                    "x": 421,
+                    "y": -150,
+                    "name": "Parse JSON"
+                },
+                "setupValidation": {
+                    "version": 1,
+                    "configuration": "4aa685a14be021da",
+                    "result": {
+                        "valid": true,
+                        "fields": []
+                    }
+                },
+                "restore": {
+                    "parameters": {
+                        "type": {
+                            "label": "data"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "type",
+                        "type": "udt",
+                        "label": "Data structure"
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "json",
+                        "type": "text",
+                        "label": "JSON string",
+                        "required": true
+                    }
+                ],
+                "interface": [
+                    {
+                        "help": "",
+                        "name": "score",
+                        "type": "text",
+                        "label": "Score"
+                    },
+                    {
+                        "help": "",
+                        "name": "points_forts",
+                        "type": "text",
+                        "label": "Points forts"
+                    },
+                    {
+                        "help": "",
+                        "name": "points_faibles",
+                        "type": "text",
+                        "label": "Points faibles"
+                    },
+                    {
+                        "help": "",
+                        "name": "mots_cles_manquants",
+                        "type": "text",
+                        "label": "Mots cles manquants"
+                    },
+                    {
+                        "help": "",
+                        "name": "ajustements_cv",
+                        "type": "text",
+                        "label": "Ajustements cv"
+                    },
+                    {
+                        "help": "",
+                        "name": "recommandation",
+                        "type": "text",
+                        "label": "Recommandation"
+                    },
+                    {
+                        "help": "",
+                        "name": "lettre",
+                        "type": "text",
+                        "label": "Lettre"
+                    },
+                    {
+                        "help": "",
+                        "name": "message_recruteur",
+                        "type": "text",
+                        "label": "Message recruteur"
+                    }
+                ]
+            }
+        },
+        {
+            "id": 11,
+            "module": "google-sheets:updateRow",
+            "version": 2,
+            "parameters": {
+                "__IMTCONN__": 13472699
+            },
+            "mapper": {
+                "from": "drive",
+                "mode": "select",
+                "values": {
+                    "Score": "{{10.score}}",
+                    "Lettre": "{{10.lettre}}",
+                    "Points forts": "{{10.points_forts}}",
+                    "Ajustements CV": "{{10.ajustements_cv}}",
+                    "Points faibles": "{{10.points_faibles}}",
+                    "Recommandation": "{{10.recommandation}}",
+                    "Message recruteur": "{{10.message_recruteur}}",
+                    "Mots-cles manquants": "{{10.mots_cles_manquants}}"
+                },
+                "sheetId": "Feuille 1",
+                "rowNumber": "{{8.ligne}}",
+                "spreadsheetId": "ID",
+                "includesHeaders": true,
+                "useColumnHeaders": true,
+                "valueInputOption": "USER_ENTERED"
+            },
+            "metadata": {
+                "designer": {
+                    "x": 842,
+                    "y": 15,
+                    "name": "update google sheet"
+                },
+                "setupValidation": {
+                    "result": {
+                        "valid": true,
+                        "fields": []
+                    },
+                    "version": 1,
+                    "configuration": "a496f2624248f0ba"
+                },
+                "restore": {
+                    "expect": {
+                        "from": {
+                            "label": "My Drive"
+                        },
+                        "mode": {
+                            "label": "Search by path"
+                        },
+                        "sheetId": {
+                            "label": "Feuille 1"
+                        },
+                        "spreadsheetId": {
+                            "path": [
+                                "Assistant candidatures"
+                            ]
+                        },
+                        "includesHeaders": {
+                            "label": "Yes"
+                        },
+                        "useColumnHeaders": {
+                            "label": "Yes"
+                        },
+                        "valueInputOption": {
+                            "mode": "chose",
+                            "label": "User entered"
+                        }
+                    },
+                    "parameters": {
+                        "__IMTCONN__": {
+                            "data": {
+                                "scoped": "true",
+                                "connection": "google"
+                            },
+                            "label": "LABEL"
+                        }
+                    }
+                },
+                "parameters": [
+                    {
+                        "name": "__IMTCONN__",
+                        "type": "account:google",
+                        "label": "Connection",
+                        "required": true
+                    }
+                ],
+                "expect": [
+                    {
+                        "name": "mode",
+                        "type": "select",
+                        "label": "Search Method",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "select",
+                                "fromAll",
+                                "map"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "valueInputOption",
+                        "type": "select",
+                        "label": "Value input option",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "USER_ENTERED",
+                                "RAW"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "from",
+                        "type": "select",
+                        "label": "Drive",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                "drive",
+                                "share",
+                                "team"
+                            ]
+                        }
+                    },
+                    {
+                        "name": "spreadsheetId",
+                        "type": "file",
+                        "label": "Spreadsheet Name",
+                        "required": true
+                    },
+                    {
+                        "name": "sheetId",
+                        "type": "select",
+                        "label": "Sheet Name",
+                        "required": true
+                    },
+                    {
+                        "name": "rowNumber",
+                        "type": "uinteger",
+                        "label": "Row number",
+                        "required": true
+                    },
+                    {
+                        "name": "includesHeaders",
+                        "type": "select",
+                        "label": "Table contains headers",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                true,
+                                false
+                            ]
+                        }
+                    },
+                    {
+                        "name": "useColumnHeaders",
+                        "type": "select",
+                        "label": "Use column headers as IDs of the columns",
+                        "required": true,
+                        "validate": {
+                            "enum": [
+                                true,
+                                false
+                            ]
+                        }
+                    },
+                    {
+                        "name": "values",
+                        "spec": [
+                            {
+                                "name": "Date",
+                                "type": "text",
+                                "label": "Date (A)"
+                            },
+                            {
+                                "name": "Titre",
+                                "type": "text",
+                                "label": "Titre (B)"
+                            },
+                            {
+                                "name": "Entreprise",
+                                "type": "text",
+                                "label": "Entreprise (C)"
+                            },
+                            {
+                                "name": "Lien",
+                                "type": "text",
+                                "label": "Lien (D)"
+                            },
+                            {
+                                "name": "Description",
+                                "type": "text",
+                                "label": "Description (E)"
+                            },
+                            {
+                                "name": "Analyser",
+                                "type": "text",
+                                "label": "Analyser (F)"
+                            },
+                            {
+                                "name": "Score",
+                                "type": "text",
+                                "label": "Score (G)"
+                            },
+                            {
+                                "name": "Points forts",
+                                "type": "text",
+                                "label": "Points forts (H)"
+                            },
+                            {
+                                "name": "Points faibles",
+                                "type": "text",
+                                "label": "Points faibles (I)"
+                            },
+                            {
+                                "name": "Mots-cles manquants",
+                                "type": "text",
+                                "label": "Mots-cles manquants (J)"
+                            },
+                            {
+                                "name": "Ajustements CV",
+                                "type": "text",
+                                "label": "Ajustements CV (K)"
+                            },
+                            {
+                                "name": "Recommandation",
+                                "type": "text",
+                                "label": "Recommandation (L)"
+                            },
+                            {
+                                "name": "Lettre",
+                                "type": "text",
+                                "label": "Lettre (M)"
+                            },
+                            {
+                                "name": "Message recruteur",
+                                "type": "text",
+                                "label": "Message recruteur (N)"
+                            },
+                            {
+                                "name": "Candidature envoyee",
+                                "type": "text",
+                                "label": "Candidature envoyee (O)"
+                            },
+                            {
+                                "name": "Reponse",
+                                "type": "text",
+                                "label": "Reponse (P)"
+                            },
+                            {
+                                "name": "Date relance",
+                                "type": "text",
+                                "label": "Date relance (Q)"
+                            }
+                        ],
+                        "type": "collection",
+                        "label": "Values in columns",
+                        "metadata": [
+                            [
+                                [
+                                    "Date",
+                                    "Titre",
+                                    "Entreprise",
+                                    "Lien",
+                                    "Description",
+                                    "Analyser",
+                                    "Score",
+                                    "Points forts",
+                                    "Points faibles",
+                                    "Mots-cles manquants",
+                                    "Ajustements CV",
+                                    "Recommandation",
+                                    "Lettre",
+                                    "Message recruteur",
+                                    "Candidature envoyee",
+                                    "Reponse",
+                                    "Date relance"
+                                ]
+                            ]
+                        ]
+                    }
+                ]
+            }
+        }
+    ],
+    "metadata": {
+        "instant": true,
+        "version": 1,
+        "scenario": {
+            "roundtrips": 1,
+            "maxErrors": 3,
+            "autoCommit": true,
+            "autoCommitTriggerLast": true,
+            "sequential": false,
+            "slots": null,
+            "confidential": false,
+            "dataloss": false,
+            "dlq": false,
+            "freshVariables": false
+        },
+        "designer": {
+            "orphans": []
+        },
+        "zone": "eu1.make.com",
+        "notes": []
+    }
+}
